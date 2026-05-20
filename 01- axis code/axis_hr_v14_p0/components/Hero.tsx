@@ -1,0 +1,1 @@
+import {useTranslations} from 'next-intl';export default function Hero(){const t=useTranslations();return(<section className='container py-16'><span className='badge'>{t('brand')}</span><h1 className='mt-4 text-4xl md:text-5xl font-semibold'>{t('tagline')}</h1><p className='mt-3 text-white/70'>{t('hero.pitch')}</p></section>);}

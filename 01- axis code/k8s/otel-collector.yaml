@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: otel-config }
+data:
+  otelcol.yaml: |
+    receivers:
+      otlp:
+        protocols: { http: {}, grpc: {} }
+    exporters:
+      logging:
+        loglevel: info
+    processors: { batch: {} }
+    service:
+      pipelines:
+        traces: { receivers: [otlp], processors: [batch], exporters: [logging] }
+        metrics: { receivers: [otlp], processors: [batch], exporters: [logging] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: otel-collector }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: otel-collector } }
+  template:
+    metadata: { labels: { app: otel-collector } }
+    spec:
+      containers:
+        - name: otelcol
+          image: otel/opentelemetry-collector-contrib:0.100.0
+          args: ["--config=/etc/otelcol-config.yaml"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/otelcol-config.yaml
+              subPath: otelcol.yaml
+      volumes:
+        - name: config
+          configMap: { name: otel-config }

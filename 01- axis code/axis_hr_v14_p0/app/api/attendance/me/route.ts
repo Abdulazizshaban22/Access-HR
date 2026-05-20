@@ -1,0 +1,1 @@
+export async function GET(){const now=new Date().toISOString();return Response.json({user:'me',days:[{date:'2025-11-07',in:'08:57',out:'17:09',status:'ok'},{date:'2025-11-08',in:'09:02',out:'16:55',status:'ok'}],fetchedAt:now});}

@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id           String   @id @default(uuid())
+  personNo     String   @unique
+  firstName    String
+  lastName     String
+  email        String   @unique
+  phone        String?
+  managerId    String?
+  orgUnitId    String?
+  hireDate     DateTime
+  status       String
+  grade        String?
+  salary       Decimal? @db.Decimal(10,2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  attendance   AttendanceLog[]
+  leaves       LeaveRequest[]
+  permissions  PermissionRequest[]
+  delegations  Delegation[]
+  payslips     Payslip[]
+  reviews      Review[]
+  @@index([orgUnitId])
+  @@index([managerId])
+}
+
+model AttendanceLog {
+  id          String   @id @default(uuid())
+  employeeId  String
+  date        DateTime
+  checkIn     DateTime?
+  checkOut    DateTime?
+  method      String?
+  geo         String?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  employee    Employee  @relation(fields: [employeeId], references: [id])
+  @@index([employeeId, date])
+}
+
+model LeavePolicy {
+  id          String  @id @default(uuid())
+  name        String
+  accrual     String?
+  carryOver   Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  balances    LeaveBalance[]
+}
+
+model LeaveBalance {
+  id          String  @id @default(uuid())
+  employeeId  String
+  policyId    String
+  balance     Int
+  year        Int
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  policy      LeavePolicy @relation(fields: [policyId], references: [id])
+  @@unique([employeeId, policyId, year])
+}
+
+model LeaveRequest {
+  id          String   @id @default(uuid())
+  employeeId  String
+  type        String
+  start       DateTime
+  end         DateTime
+  days        Int
+  reason      String?
+  status      String
+  approverId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  @@index([employeeId, start, end])
+}
+
+model PermissionRequest {
+  id          String   @id @default(uuid())
+  employeeId  String
+  date        DateTime
+  hours       Int
+  reason      String?
+  status      String
+  approverId  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  @@index([employeeId, date])
+}
+
+model Delegation {
+  id          String   @id @default(uuid())
+  employeeId  String
+  destination String
+  start       DateTime
+  end         DateTime
+  allowance   Decimal? @db.Decimal(10,2)
+  purpose     String?
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  @@index([employeeId, start, end])
+}
+
+model PayrollCycle {
+  id          String   @id @default(uuid())
+  month       String
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  payslips    Payslip[]
+  wpsFiles    WpsFile[]
+  @@unique([month])
+}
+
+model Payslip {
+  id          String   @id @default(uuid())
+  employeeId  String
+  cycleId     String
+  earnings    Json
+  deductions  Json
+  netPay      Decimal  @db.Decimal(10,2)
+  createdAt   DateTime @default(now())
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  cycle       PayrollCycle @relation(fields: [cycleId], references: [id])
+}
+
+model WpsFile {
+  id          String   @id @default(uuid())
+  cycleId     String
+  filePath    String
+  status      String
+  meta        Json?
+  createdAt   DateTime @default(now())
+  cycle       PayrollCycle @relation(fields: [cycleId], references: [id])
+}
+
+model Contract {
+  id          String   @id @default(uuid())
+  employeeId  String
+  qiwaRef     String?
+  start       DateTime
+  end         DateTime?
+  type        String
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  employee    Employee @relation(fields: [employeeId], references: [id])
+}
+
+model GosiEnrollment {
+  id          String   @id @default(uuid())
+  employeeId  String
+  wage        Decimal  @db.Decimal(10,2)
+  contributionRate Decimal @db.Decimal(5,2)
+  status      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  employee    Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Objective {
+  id          String   @id @default(uuid())
+  title       String
+  ownerId     String
+  period      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  owner       Employee @relation(fields: [ownerId], references: [id])
+  krs         KeyResult[]
+  @@index([ownerId, period])
+}
+
+model KeyResult {
+  id          String   @id @default(uuid())
+  objectiveId String
+  title       String
+  target      Float
+  current     Float @default(0)
+  unit        String?
+  objective   Objective @relation(fields: [objectiveId], references: [id])
+  tasks       TaskLink[]
+}
+
+model Review {
+  id          String   @id @default(uuid())
+  employeeId  String
+  cycle       String
+  score       Float?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  @@index([employeeId, cycle])
+}
+
+model TaskLink {
+  id          String   @id @default(uuid())
+  krId        String
+  taskId      String
+  source      String
+  createdAt   DateTime @default(now())
+  kr          KeyResult @relation(fields: [krId], references: [id])
+}

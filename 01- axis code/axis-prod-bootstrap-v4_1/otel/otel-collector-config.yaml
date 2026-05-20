@@ -1,0 +1,23 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+      http:
+exporters:
+  debug: {}
+  logging:
+    loglevel: info
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: []
+      exporters: [debug, logging]
+    metrics:
+      receivers: [otlp]
+      processors: []
+      exporters: [debug, logging]
+    logs:
+      receivers: [otlp]
+      processors: []
+      exporters: [debug, logging]

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>Axis HR — تقرير الإطلاق</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin: 40px; line-height: 1.6; }
+    h1, h2, h3 { margin-top: 1.4em; }
+    .kpi { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 14px; }
+    .muted { color: #666; font-size: 12px; }
+    .pill { display:inline-block; padding:4px 10px; border-radius: 999px; background:#eef; }
+    .ok { background:#e7f8ec; }
+    .warn { background:#fff5e5; }
+  </style>
+</head>
+<body>
+  <h1>Axis HR — تقرير الإطلاق</h1>
+  <p class="muted">التاريخ: __DATE__ — النسخة: v13.1</p>
+  <h2>نطاق الإطلاق</h2>
+  <ul>
+    <li>ECS/Fargate + ALB + ACM + Route53 + Secrets Manager</li>
+    <li>Copilot Pro (STT) + HR Marketplace</li>
+    <li>المقاييس: زمن الاستجابة، الصحة، التنبيهات</li>
+  </ul>
+  <h2>KPIs التشغيلية (الأسبوع الأول)</h2>
+  <div class="kpi">
+    <div class="card"><strong>التوافر (SLA)</strong><div class="pill ok">99.9%</div></div>
+    <div class="card"><strong>Latency p95</strong><div class="pill ok">&lt; 600ms</div></div>
+    <div class="card"><strong>Error rate</strong><div class="pill ok">&lt; 0.5%</div></div>
+    <div class="card"><strong>anomaly_rate (Payroll)</strong><div class="pill warn">&lt; 1.5%</div></div>
+  </div>
+  <h2>مؤشرات HR</h2>
+  <ul>
+    <li>العقود الموثّقة عبر قوى: __QiwaContracts__</li>
+    <li>التأمين الصحي: __InsuredEmployees__ من إجمالي __TotalEmployees__</li>
+    <li>التدريب (دروب): __Trainees__ متدرّب / __Hours__ ساعة</li>
+  </ul>
+  <h2>مواءمة رؤية 2030</h2>
+  <ul>
+    <li>برنامج جودة الحياة: تغطية صحية للشركات ورفاه الموظفين</li>
+    <li>اقتصاد مزدهر: رفع المهارات عبر التدريب</li>
+    <li>أمة طموحة: رقمنة التعاقدات (قوى/ناجز)</li>
+  </ul>
+  <h2>ملاحظات / مخاطر</h2>
+  <p>—</p>
+  <footer class="muted">اطبع كـ PDF من المتصفح. © Axis HR</footer>
+</body>
+</html>

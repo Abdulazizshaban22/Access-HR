@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  web:
+    build: .
+    command: sh -lc "npm i && npm run dev"
+    ports: [ "3000:3000" ]
+    environment:
+      - RESEND_API_KEY
+      - CONTACT_TO=you@domain.com
+    volumes: [ ".:/app" ]
+    working_dir: /app
+  prometheus:
+    image: prom/prometheus
+    volumes: [ "./monitoring/prometheus/scrape.yml:/etc/prometheus/prometheus.yml" ]
+    ports: [ "9090:9090" ]
+  grafana:
+    image: grafana/grafana
+    ports: [ "3001:3000" ]
+    volumes:
+      - ./monitoring/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml
+      - ./monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+  cloudwatch-exporter:
+    image: ghcr.io/prometheus/cloudwatch-exporter:latest
+    ports: [ "9106:9106" ]
+    command: --port=9106

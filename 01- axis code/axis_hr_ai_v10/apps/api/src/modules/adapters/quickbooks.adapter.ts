@@ -1,0 +1,1 @@
+import { Injectable } from '@nestjs/common'; @Injectable() export class QuickBooksAdapter { health(){ return {ok:true, provider:'QuickBooks', mode:'stub'}; } }

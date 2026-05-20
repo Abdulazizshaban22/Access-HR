@@ -1,0 +1,17 @@
+{
+  "appName": "أكسيس الموارد البشرية",
+  "login": "تسجيل الدخول",
+  "logout": "تسجيل الخروج",
+  "dashboard": "الرئيسية",
+  "attendance": "الحضور",
+  "leaves": "الإجازات",
+  "requests": "الطلبات",
+  "planner": "التخطيط",
+  "minutes": "المحاضر",
+  "payslips": "الرواتب",
+  "notifications": "الإشعارات",
+  "profile": "الملف الشخصي",
+  "consent_pdpl": "أوافق على سياسة الخصوصية (PDPL)",
+  "checkin": "تسجيل دخول",
+  "checkout": "تسجيل خروج"
+}

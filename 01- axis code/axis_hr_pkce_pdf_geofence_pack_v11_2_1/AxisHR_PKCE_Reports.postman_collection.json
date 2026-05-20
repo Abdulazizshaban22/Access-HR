@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "Axis HR \u2014 PKCE + Reports",
+    "_postman_id": "4dfb1c2e-0000-1111-2222-333344445555",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "PKCE Start (Xero)",
+      "request": {
+        "method": "GET",
+        "url": "{{API_BASE}}/oauth/pkce/start",
+        "query": [
+          {
+            "key": "provider",
+            "value": "xero"
+          },
+          {
+            "key": "client_id",
+            "value": "{{XERO_CLIENT_ID}}"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{XERO_REDIRECT_URI}}"
+          },
+          {
+            "key": "scope",
+            "value": "offline_access accounting.transactions"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PKCE Exchange (Xero)",
+      "request": {
+        "method": "GET",
+        "url": "{{API_BASE}}/oauth/pkce/exchange",
+        "query": [
+          {
+            "key": "provider",
+            "value": "xero"
+          },
+          {
+            "key": "code",
+            "value": "{{AUTH_CODE}}"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{XERO_REDIRECT_URI}}"
+          },
+          {
+            "key": "client_id",
+            "value": "{{XERO_CLIENT_ID}}"
+          },
+          {
+            "key": "code_verifier",
+            "value": "{{CODE_VERIFIER}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PKCE Start (QuickBooks)",
+      "request": {
+        "method": "GET",
+        "url": "{{API_BASE}}/oauth/pkce/start",
+        "query": [
+          {
+            "key": "provider",
+            "value": "quickbooks"
+          },
+          {
+            "key": "client_id",
+            "value": "{{QB_CLIENT_ID}}"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{QB_REDIRECT_URI}}"
+          },
+          {
+            "key": "scope",
+            "value": "com.intuit.quickbooks.accounting"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PKCE Exchange (QuickBooks)",
+      "request": {
+        "method": "GET",
+        "url": "{{API_BASE}}/oauth/pkce/exchange",
+        "query": [
+          {
+            "key": "provider",
+            "value": "quickbooks"
+          },
+          {
+            "key": "code",
+            "value": "{{AUTH_CODE}}"
+          },
+          {
+            "key": "redirect_uri",
+            "value": "{{QB_REDIRECT_URI}}"
+          },
+          {
+            "key": "client_id",
+            "value": "{{QB_CLIENT_ID}}"
+          },
+          {
+            "key": "code_verifier",
+            "value": "{{CODE_VERIFIER}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Payroll PDF",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{API_BASE}}/reports/payroll/pdf",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"company\": {\"name\": \"Axis HR\", \"logo\": \"https://example.org/logo.png\"}, \"rows\": [{\"employeeId\": \"E-1001\", \"gross\": 12000, \"net\": 11350}]}"
+        }
+      }
+    },
+    {
+      "name": "Attendance Event (enter)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{API_BASE}}/attendance/event",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"employeeId\": \"E-1001\", \"eventType\": \"enter\", \"region\": {\"identifier\": \"HQ\", \"latitude\": 24.7136, \"longitude\": 46.6753, \"radius\": 150}, \"scheduleStart\": \"2025-11-09T06:55:00Z\", \"occurredAt\": \"2025-11-09T07:01:00Z\", \"graceMinutes\": 10}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "API_BASE",
+      "value": "https://api.axis.local"
+    },
+    {
+      "key": "XERO_CLIENT_ID",
+      "value": ""
+    },
+    {
+      "key": "XERO_REDIRECT_URI",
+      "value": "myapp://cb"
+    },
+    {
+      "key": "QB_CLIENT_ID",
+      "value": ""
+    },
+    {
+      "key": "QB_REDIRECT_URI",
+      "value": "myapp://cb"
+    },
+    {
+      "key": "AUTH_CODE",
+      "value": ""
+    },
+    {
+      "key": "CODE_VERIFIER",
+      "value": ""
+    }
+  ]
+}

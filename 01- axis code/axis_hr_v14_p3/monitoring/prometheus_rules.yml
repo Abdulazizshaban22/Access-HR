@@ -1,0 +1,19 @@
+
+groups:
+- name: axis_ai_rules
+  rules:
+  - alert: HighLatencyP95
+    expr: histogram_quantile(0.95, sum(rate(axis_ai_latency_seconds_bucket[5m])) by (le)) > 1.5
+    for: 5m
+    labels:
+      severity: page
+    annotations:
+      summary: "AI latency p95 > 1.5s"
+      description: "Investigate upstream embeddings/DB."
+  - alert: AnomalyRateSpike
+    expr: increase(axis_ai_requests_total[5m]) > 0 and (sum(rate(axis_ai_requests_total{endpoint="/ai/attrition/predict"}[5m])) / sum(rate(axis_ai_requests_total[5m]))) > 0.8
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Unusual concentration of attrition predictions"

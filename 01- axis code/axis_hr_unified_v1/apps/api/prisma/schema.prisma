@@ -1,0 +1,36 @@
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Employee {
+  id           String   @id @default(cuid())
+  name         String
+  iban         String?
+  salaryGross  Decimal? @db.Decimal(12,2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model DataAccessLog {
+  id          String   @id @default(cuid())
+  actorId     String
+  subjectId   String
+  action      String
+  details     String?
+  createdAt   DateTime @default(now())
+}
+
+model DataRequest {
+  id        String   @id @default(cuid())
+  subjectId String
+  type      String
+  status    String   @default("received")
+  details   String?
+  createdAt DateTime @default(now())
+}

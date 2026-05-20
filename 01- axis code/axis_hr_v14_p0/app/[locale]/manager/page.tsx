@@ -1,0 +1,1 @@
+export default function Manager(){return(<main className='container py-10'><h1 className='text-2xl font-semibold'>Manager Console</h1><p className='text-white/70 mt-2'>Approve leaves, see risk & WPS compliance.</p></main>);}

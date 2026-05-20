@@ -1,0 +1,11 @@
+version: "3.9"
+services:
+  ai-payroll:
+    build: ../apps/ai-payroll
+    environment:
+      - FEATURES_DB=/app/data/payroll_features.duckdb
+    volumes:
+      - ai_payroll_data:/app/data
+    ports: ["8001:8001"]
+volumes:
+  ai_payroll_data: {}

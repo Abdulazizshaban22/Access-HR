@@ -1,0 +1,123 @@
+{
+  "uid": "axis-kpis",
+  "title": "Axis HR — KPIs (ALB/ECS + WPS + Qiwa)",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 2,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "WPS Compliance",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "expr": "wps_compliance_rate",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "ALB TargetResponseTime (avg)",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 18,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "aws_applicationelb_TargetResponseTime_average",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "ALB 5xx / Requests (%)",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "100 * (rate(aws_applicationelb_HTTPCode_Target_5XX_Count_sum[5m]) / rate(aws_applicationelb_RequestCount_sum[5m]))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "ECS CPU / Memory",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "aws_ecs_CPUUtilization_average",
+          "refId": "A"
+        },
+        {
+          "expr": "aws_ecs_MemoryUtilization_average",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        }
+      }
+    },
+    {
+      "type": "timeSeries",
+      "title": "Qiwa Bridge — API p95 latency",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"qiwa-bridge-api\"}[5m])) by (le))",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+version: '3.8'
+services:
+  ai-core:
+    build:
+      context: ./apps/ai
+      dockerfile: Dockerfile
+    container_name: axis-ai-core
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - ATTRITION_MODEL_PATH=/data/models/attrition_model.json
+      - EMBED_BACKEND=sentence
+      - EMBED_DIM=384
+      - SENTENCE_MODEL=all-MiniLM-L6-v2
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ai_data:/data
+    ports:
+      - "8009:8000"
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+
+volumes:
+  ai_data: {}

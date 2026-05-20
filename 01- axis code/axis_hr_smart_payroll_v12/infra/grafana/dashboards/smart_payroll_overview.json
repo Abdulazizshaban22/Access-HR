@@ -1,0 +1,26 @@
+{
+  "title": "Smart Payroll Overview",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Anomalies (24h)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "sum(rate(axis_payroll_anomalies_total[24h]))"
+        }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "Forecast vs Actual",
+      "targets": [
+        {
+          "expr": "axis_payroll_total"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 36,
+  "version": 1
+}

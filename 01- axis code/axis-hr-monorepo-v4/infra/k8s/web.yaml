@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: axis-web }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: axis-web } }
+  template:
+    metadata: { labels: { app: axis-web } }
+    spec:
+      containers:
+        - name: web
+          image: axis/web:latest
+          ports: [{containerPort: 3000}]
+          env:
+            - name: NEXT_PUBLIC_API_URL
+              value: "http://axis-api"
+---
+apiVersion: v1
+kind: Service
+metadata: { name: axis-web }
+spec:
+  selector: { app: axis-web }
+  ports: [{ port: 80, targetPort: 3000 }]

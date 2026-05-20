@@ -1,0 +1,15 @@
+{
+  "saudi_baseline": {
+    "annual_leave_days_first5": 21,
+    "annual_leave_days_after5": 30,
+    "sick_leave_days": 120,
+    "public_holidays": [
+      "Eid Al-Fitr",
+      "Eid Al-Adha",
+      "National Day"
+    ],
+    "carryover_policy": "up to 5 days next year",
+    "overtime_rate_weekday": 1.5,
+    "overtime_rate_holiday": 2.0
+  }
+}

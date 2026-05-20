@@ -1,0 +1,16 @@
+[Unit]
+Description=Axis HR v4.1 (Docker Compose)
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/axis
+Environment="COMPOSE_PROJECT_NAME=axis"
+RemainAfterExit=true
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+{
+  "appName": "أكسيـس للموارد البشرية",
+  "welcome": "مرحبًا {{name}}",
+  "dashboard": "الرئيسية",
+  "attendance": "الحضور",
+  "leaves": "الإجازات",
+  "requests": "الطلبات",
+  "planner": "التخطيط",
+  "minutes": "المحاضر",
+  "payslips": "الرواتب",
+  "notifications": "الإشعارات",
+  "profile": "الملف الشخصي",
+  "consent_pdpl": "أوافق على سياسة الخصوصية (PDPL)"
+}

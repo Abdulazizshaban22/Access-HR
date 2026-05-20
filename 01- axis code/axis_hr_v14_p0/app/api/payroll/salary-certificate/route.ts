@@ -1,0 +1,1 @@
+export async function GET(){const html='<!doctype html><meta charset="utf-8"><title>Salary Certificate</title><style>body{font-family:Arial;padding:24px}</style><h1>Salary Certificate</h1><p>This is to certify that Employee X receives a monthly salary of 10,300 SAR.</p>';return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8'}});}

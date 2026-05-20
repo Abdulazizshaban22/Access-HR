@@ -1,0 +1,16 @@
+version: '3.9'
+services:
+  reverse-proxy:
+    image: traefik
+
+web-admin:
+  build: ../apps/web-admin
+  environment:
+    - NEXT_PUBLIC_API_BASE=${API_HOST}
+    - NEXT_PUBLIC_AI_BASE=${AI_HOST}
+  labels:
+    - traefik.enable=true
+    - traefik.http.routers.web.rule=Host(`${WEB_HOST}`)
+    - traefik.http.routers.web.entrypoints=websecure
+    - traefik.http.routers.web.tls.certresolver=letsencrypt
+    - traefik.http.services.web.loadbalancer.server.port=3000

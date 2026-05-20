@@ -1,0 +1,23 @@
+
+# Example: Alinma-like (CSV); replace with your bank guide when available
+format: csv
+filename: WPS_<FILE_REF>_alinma.csv
+header:
+  - { tag: "DEST-ID", field: "destId" }
+  - { tag: "ESTB-ID", field: "estbId" }
+  - { tag: "BANK-ACC", field: "bankAccount" }
+  - { tag: "CCY", field: "currency" }
+  - { tag: "VAL", field: "valueDate" }
+  - { tag: "AMT", field: "total", sum: true }
+details:
+  - { tag: "AMT", field: "net", sum: true }
+  - { tag: "ACC", field: "ibanOrPrn" }
+  - { tag: "NAME", field: "name" }
+  - { tag: "BANK", field: "bankCode" }
+  - { tag: "DET", field: "description" }
+  - { tag: "BAS", field: "basic" }
+  - { tag: "HAL", field: "housing" }
+  - { tag: "OEA", field: "otherEarnings" }
+  - { tag: "DED", field: "deductions" }
+footer:
+  tag: "-"

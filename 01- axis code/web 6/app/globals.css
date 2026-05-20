@@ -1,0 +1,26 @@
+
+
+/* Oasis Tokens (OKLCH) */
+:root[data-theme="oasis-light"]{
+  --bg: 98% 0.02 220; --fg: 22% 0.03 230;
+  --primary: 68% 0.12 210; --on-primary: 18% 0.02 230;
+  --secondary: 72% 0.10 235;
+  --muted: 95% 0.02 220; --border: 86% 0.03 230;
+  --success: 70% 0.12 155; --warning: 86% 0.12 90; --danger: 62% 0.15 25;
+}
+:root[data-theme="oasis-dark"]{
+  --bg: 18% 0.02 230; --fg: 92% 0.02 230;
+  --primary: 61% 0.12 210; --on-primary: 96% 0.02 230;
+  --secondary: 68% 0.10 235;
+  --muted: 26% 0.02 230; --border: 32% 0.03 230;
+  --success: 70% 0.12 155; --warning: 80% 0.12 90; --danger: 62% 0.15 25;
+}
+html[dir="rtl"]{ direction: rtl; }
+body{ background: oklch(var(--bg)); color: oklch(var(--fg)); }
+.button{ background: oklch(var(--primary)); color: oklch(var(--on-primary)); border: 1px solid oklch(var(--border)); padding: .5rem 1rem; border-radius: .5rem; }
+.card{ background: oklch(var(--muted)); border: 1px solid oklch(var(--border)); border-radius: .75rem; padding: 1rem; }
+.alert{ border:1px solid; padding:.75rem; border-radius:.5rem;}
+.alert.success{ background: oklch(var(--success) / 0.1); border-color: oklch(var(--success)); }
+.alert.warning{ background: oklch(var(--warning) / 0.1); border-color: oklch(var(--warning)); }
+.alert.danger{ background: oklch(var(--danger) / 0.1); border-color: oklch(var(--danger)); }
+

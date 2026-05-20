@@ -1,0 +1,1 @@
+import { Module } from '@nestjs/common'; import { FinCoreService } from './fincore.service'; import { FinCoreController } from './fincore.controller'; @Module({ providers:[FinCoreService], controllers:[FinCoreController] }) export class FinCoreModule {}

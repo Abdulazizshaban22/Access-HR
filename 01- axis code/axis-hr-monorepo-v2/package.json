@@ -1,0 +1,12 @@
+{
+  "name": "axis-hr-workspace",
+  "private": true,
+  "packageManager": "pnpm@9.6.0",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*",
+    "infra",
+    "docs"
+  ]
+}

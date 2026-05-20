@@ -1,0 +1,34 @@
+
+http:
+  routers:
+    web-router:
+      rule: "Host(`${WEB_HOST}`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: le
+      service: web-split
+
+    api-router:
+      rule: "Host(`${API_HOST}`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: le
+      service: api-split
+
+  services:
+    web-split:
+      weighted:
+        services:
+          - name: web-blue@docker
+            weight: 100
+          - name: web-green@docker
+            weight: 0
+    api-split:
+      weighted:
+        services:
+          - name: api-blue@docker
+            weight: 100
+          - name: api-green@docker
+            weight: 0

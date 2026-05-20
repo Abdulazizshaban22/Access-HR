@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Axis HR",
+    "slug": "axis-hr",
+    "scheme": "axishr",
+    "sdkVersion": "51.0.0",
+    "plugins": [
+      "expo-location",
+      "expo-camera"
+    ]
+  }
+}

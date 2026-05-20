@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: axis-config }
+data:
+  REDIS_URL: "redis://axis-redis:6379/0"
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: axis-secrets }
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql://axis:axis_password@axis-postgres:5432/axisdb?schema=public"

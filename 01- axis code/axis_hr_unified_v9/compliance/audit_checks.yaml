@@ -1,0 +1,11 @@
+
+checks:
+  - id: secrets_env_present
+    desc: "All required secrets are set in production"
+    files: ["infra/.env", "infra/.env.prod"]
+  - id: tls_enabled
+    desc: "Traefik routers use websecure + certresolver"
+    files: ["infra/docker-compose.prod.yml"]
+  - id: pdpl_policies
+    desc: "PDPL policy & retention present"
+    files: ["compliance/pdpl_policy.md","compliance/retention.yaml"]

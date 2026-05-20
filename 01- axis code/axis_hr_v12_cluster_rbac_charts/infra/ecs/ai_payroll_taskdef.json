@@ -1,0 +1,51 @@
+{
+  "family": "axis-ai-payroll",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT_ID>:role/axisAiPayrollRole",
+  "containerDefinitions": [
+    {
+      "name": "ai-payroll",
+      "image": "<ECR_URI>:latest",
+      "portMappings": [
+        {
+          "containerPort": 8001,
+          "hostPort": 8001,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "FEATURES_DB",
+          "value": "/app/data/payroll_features.duckdb"
+        },
+        {
+          "name": "MODEL_DIR",
+          "value": "/app/models"
+        },
+        {
+          "name": "AXIS_API_BASE",
+          "value": "https://api.axis.internal"
+        },
+        {
+          "name": "AXIS_API_TOKEN",
+          "value": "ssm:/axis/api/token"
+        }
+      ],
+      "mountPoints": [],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/axis/ai-payroll",
+          "awslogs-region": "<AWS_REGION>",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

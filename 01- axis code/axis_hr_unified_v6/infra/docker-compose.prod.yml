@@ -1,0 +1,138 @@
+
+version: "3.9"
+services:
+  reverse-proxy:
+    image: traefik:v3.1
+    command:
+      - "--providers.docker=true"
+      - "--providers.file.directory=/dynamic"
+      - "--providers.file.watch=true"
+      - "--metrics.prometheus=true"
+      - "--metrics.prometheus.entrypoint=metrics"
+      - "--entryPoints.metrics.address=:8082"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.le.acme email=${LETSENCRYPT_EMAIL}"
+      - "--certificatesresolvers.le.acme storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.le.acme httpchallenge=true"
+      - "--certificatesresolvers.le.acme httpchallenge.entrypoint=web"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "le_data:/letsencrypt"
+      - "./traefik/dynamic:/dynamic:ro"
+    restart: unless-stopped
+
+  api-blue:
+    build: ../apps/api-blue
+    env_file:
+      - ../apps/api/.env.production
+    depends_on:
+      - db
+      - keycloak
+    networks: [default]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api-blue.rule=Host(`${API_HOST}`) && PathPrefix(`/`)"
+      - "traefik.http.routers.api-blue.entrypoints=websecure"
+      - "traefik.http.routers.api-blue.tls.certresolver=le"
+      - "traefik.http.services.api.loadbalancer.server.port=3001"
+    restart: unless-stopped
+
+  web-blue:
+    build: ../apps/web-blue
+    env_file:
+      - ../apps/web/.env.production
+    depends_on:
+      - api
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.web-blue.rule=Host(`${WEB_HOST}`)"
+      - "traefik.http.routers.web-blue.entrypoints=websecure"
+      - "traefik.http.routers.web-blue.tls.certresolver=le"
+      - "traefik.http.services.web.loadbalancer.server.port=3000"
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: axis
+      POSTGRES_PASSWORD: axis
+      POSTGRES_DB: axis
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.2
+    command: ["start-dev", "--http-port=8080"]
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+      MINIO_IDENTITY_OPENID_CONFIG_URL: "http://keycloak:8080/realms/axis/.well-known/openid-configuration"
+      MINIO_IDENTITY_OPENID_CLIENT_ID: "minio"
+      MINIO_IDENTITY_OPENID_CLIENT_SECRET: "${MINIO_OIDC_SECRET}"
+      MINIO_IDENTITY_OPENID_SCOPES: "openid,profile,email"
+      MINIO_IDENTITY_OPENID_REDIRECT_URI: "https://${MINIO_CONSOLE_HOST}/oauth_callback"
+      MINIO_IDENTITY_OPENID_REDIRECT_URI_DYNAMIC: "on"
+      MINIO_BROWSER: "on"
+    volumes:
+      - minio_data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.minio.rule=Host(`${MINIO_CONSOLE_HOST}`)"
+      - "traefik.http.routers.minio.entrypoints=websecure"
+      - "traefik.http.routers.minio.tls.certresolver=le"
+      - "traefik.http.services.minio.loadbalancer.server.port=9001"
+    restart: unless-stopped
+
+networks:
+  default:
+
+volumes:
+  db_data:
+  minio_data:
+  le_data:
+
+
+web-green:
+  build: ../apps/web
+  env_file:
+    - ../apps/web/.env.production
+  depends_on:
+    - api-green
+  labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.web-green.rule=Host(`${WEB_HOST}`)"
+    - "traefik.http.routers.web-green.entrypoints=websecure"
+    - "traefik.http.routers.web-green.tls.certresolver=le"
+    - "traefik.http.services.web-green.loadbalancer.server.port=3000"
+  restart: unless-stopped
+
+
+api-green:
+  build: ../apps/api
+  env_file:
+    - ../apps/api/.env.production
+  depends_on:
+    - db
+    - keycloak
+  labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.api-green.rule=Host(`${API_HOST}`) && PathPrefix(`/`)"
+    - "traefik.http.routers.api-green.entrypoints=websecure"
+    - "traefik.http.routers.api-green.tls.certresolver=le"
+    - "traefik.http.services.api-green.loadbalancer.server.port=3001"
+  restart: unless-stopped

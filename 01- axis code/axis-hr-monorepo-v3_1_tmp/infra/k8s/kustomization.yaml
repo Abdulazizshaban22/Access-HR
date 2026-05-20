@@ -1,0 +1,9 @@
+resources:
+- api.yaml
+- web.yaml
+- ai.yaml
+- config.yaml
+- otel-collector.yaml
+- ingress.yaml
+- hpa-api.yaml
+- hpa-web.yaml

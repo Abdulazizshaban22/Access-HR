@@ -1,0 +1,163 @@
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Employee {
+  id           String   @id @default(cuid())
+  name         String
+  iban         String?
+  salaryGross  Decimal? @db.Decimal(12,2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model DataAccessLog {
+  id          String   @id @default(cuid())
+  actorId     String
+  subjectId   String
+  action      String
+  details     String?
+  createdAt   DateTime @default(now())
+}
+
+model DataRequest {
+  id        String   @id @default(cuid())
+  subjectId String
+  type      String
+  status    String   @default("received")
+  details   String?
+  createdAt DateTime @default(now())
+}
+
+
+model AttendancePolicy {
+  id             String   @id @default(cuid())
+  name           String
+  centerLat      Float
+  centerLng      Float
+  radiusMeters   Int       @default(100)
+  graceMinutes   Int       @default(10)
+  workdayStart   String    @default("09:00")
+  workdayEnd     String    @default("17:00")
+  active         Boolean   @default(true)
+  employees      EmployeePolicy[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model EmployeePolicy {
+  id            String   @id @default(cuid())
+  employeeId    String
+  policyId      String
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  policy        AttendancePolicy @relation(fields: [policyId], references: [id])
+  assignedAt    DateTime @default(now())
+}
+
+model AttendanceLog {
+  id            String   @id @default(cuid())
+  employeeId    String
+  ts            DateTime @default(now())
+  lat           Float?
+  lng           Float?
+  source        String?   // gps, device, manual
+  status        String?   // on_time, late, absent, out_of_geofence
+  minutesLate   Int?      @default(0)
+  employee      Employee  @relation(fields: [employeeId], references: [id])
+  createdAt     DateTime  @default(now())
+}
+
+model Vendor {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  services    ServiceOffering[]
+  createdAt   DateTime @default(now())
+}
+
+model ServiceOffering {
+  id          String   @id @default(cuid())
+  vendorId    String
+  title       String
+  category    String    // training, insurance, devices, payroll, ...
+  priceSar    Decimal?  @db.Decimal(12,2)
+  description String?
+  vendor      Vendor    @relation(fields: [vendorId], references: [id])
+  createdAt   DateTime  @default(now())
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id           String   @id @default(cuid())
+  serviceId    String
+  employeeId   String?
+  companyRef   String?
+  status       String   @default("active")
+  startedAt    DateTime @default(now())
+  service      ServiceOffering @relation(fields: [serviceId], references: [id])
+}
+
+model FinancialConfig {
+  id                 String  @id @default(cuid())
+  eosBasis           String? // basic|basic_plus_allowances
+  createdAt          DateTime @default(now())
+}
+
+
+model Shift {
+  id          String   @id @default(cuid())
+  name        String
+  startTime   String   // "09:00"
+  endTime     String   // "17:00"
+  daysOfWeek  String[] // ['SUN','MON','TUE','WED','THU'] (ISO-ish; configurable)
+  timezone    String?  // e.g., Asia/Riyadh
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  assignments ShiftAssignment[]
+}
+
+model ShiftAssignment {
+  id          String   @id @default(cuid())
+  employeeId  String
+  shiftId     String
+  validFrom   DateTime @default(now())
+  validTo     DateTime?
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  shift       Shift    @relation(fields: [shiftId], references: [id])
+}
+
+model Holiday {
+  id        String   @id @default(cuid())
+  date      DateTime
+  name      String
+  region    String?  // optional, for regional calendars
+  createdAt DateTime @default(now())
+}
+
+model EmployeeFile {
+  id          String   @id @default(cuid())
+  employeeId  String
+  objectKey   String
+  contentType String?
+  sizeBytes   Int?
+  uploaderId  String?
+  createdAt   DateTime @default(now())
+  employee    Employee @relation(fields: [employeeId], references: [id])
+}
+
+model FileAccessLog {
+  id            String   @id @default(cuid())
+  employeeFileId String
+  actorId       String?
+  action        String   // upload | download
+  ts            DateTime @default(now())
+  file          EmployeeFile @relation(fields: [employeeFileId], references: [id])
+}

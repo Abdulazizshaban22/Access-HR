@@ -1,0 +1,13 @@
+{
+  "employeeId": "E-1001",
+  "eventType": "enter",
+  "region": {
+    "identifier": "HQ",
+    "latitude": 24.7136,
+    "longitude": 46.6753,
+    "radius": 150
+  },
+  "scheduleStart": "2025-11-09T06:55:00Z",
+  "occurredAt": "2025-11-09T07:01:00Z",
+  "graceMinutes": 10
+}

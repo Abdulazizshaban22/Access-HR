@@ -1,0 +1,3 @@
+- A.5 Policies
+- A.9 Access Control (Keycloak/MinIO OIDC)
+- A.12 Operations (Monitoring/Backups)

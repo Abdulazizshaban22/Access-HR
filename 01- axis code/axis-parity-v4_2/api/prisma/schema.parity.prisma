@@ -1,0 +1,54 @@
+
+// prisma/schema.prisma — parity pack additions
+model ComplianceAlert {
+  id        String   @id @default(cuid())
+  type      String   // 'iqama_expiry' | 'gosi_mismatch' | 'wps_reject' | 'qiwa_contract_pending'
+  employeeId String
+  payload   Json
+  status    String   @default("open") // open|ack|closed
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Contract {
+  id         String   @id @default(cuid())
+  employeeId String
+  status     String   // draft|submitted|approved|rejected
+  qiwaId     String?  // reference on Qiwa
+  payload    Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Applicant {
+  id         String   @id @default(cuid())
+  name       String
+  email      String?
+  phone      String?
+  stage      String   @default("applied")
+  resumeUrl  String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model PerformanceCycle {
+  id         String   @id @default(cuid())
+  name       String
+  periodFrom DateTime
+  periodTo   DateTime
+  status     String   @default("draft") // draft|running|closed
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  cycleId    String
+  employeeId String
+  managerId  String
+  score      Float?
+  feedback   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

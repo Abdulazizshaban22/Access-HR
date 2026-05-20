@@ -1,0 +1,23 @@
+name: axis-ci
+on:
+  push: { branches: [ main ] }
+  pull_request:
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Install
+        run: |
+          npm i -g pnpm
+          pnpm -C services/api i
+          pnpm -C apps/web i
+      - name: Lint & Build
+        run: |
+          pnpm -C services/api build
+          pnpm -C apps/web build
+      - name: Prisma validate
+        run: |
+          pnpm -C services/api prisma:generate

@@ -1,0 +1,35 @@
+{
+  "providers": [
+    {
+      "id": "doroob",
+      "name": "Doroob (HRDF)",
+      "type": "training",
+      "region": "KSA",
+      "capabilities": [
+        "courses",
+        "enrollments"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "bupa",
+      "name": "Bupa Arabia",
+      "type": "insurance",
+      "region": "KSA",
+      "capabilities": [
+        "group_health_quote"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "tawuniya",
+      "name": "Tawuniya",
+      "type": "insurance",
+      "region": "KSA",
+      "capabilities": [
+        "group_health_quote"
+      ],
+      "status": "active"
+    }
+  ]
+}

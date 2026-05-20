@@ -1,0 +1,41 @@
+
+name: ci-cd
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME_WEB: ${{ github.repository }}/axis-web
+  IMAGE_NAME_API: ${{ github.repository }}/axis-api
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Web
+        run: |
+          docker build -t $REGISTRY/${{ env.IMAGE_NAME_WEB }}:${{ github.sha }} apps/web
+      - name: Push Web
+        run: |
+          docker push $REGISTRY/${{ env.IMAGE_NAME_WEB }}:${{ github.sha }}
+      - name: Build API
+        run: |
+          docker build -t $REGISTRY/${{ env.IMAGE_NAME_API }}:${{ github.sha }} apps/api
+      - name: Push API
+        run: |
+          docker push $REGISTRY/${{ env.IMAGE_NAME_API }}:${{ github.sha }}

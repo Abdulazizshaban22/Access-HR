@@ -1,0 +1,28 @@
+version: "3.9"
+services:
+  ai-payroll:
+    image: axis/ai-payroll:latest
+    build: ../apps/ai-payroll
+    environment:
+      - FEATURES_DB=/app/data/payroll_features.duckdb
+      - MODEL_DIR=/app/models
+      - AXIS_API_BASE=${AXIS_API_BASE}
+      - AXIS_API_TOKEN=${AXIS_API_TOKEN}
+    volumes:
+      - axis_features:/app/data
+      - axis_models:/app/models
+    networks: [axis_net]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.ai_payroll.rule=Host(`${AI_PAYROLL_HOST}`)
+      - traefik.http.routers.ai_payroll.entrypoints=websecure
+      - traefik.http.routers.ai_payroll.tls.certresolver=letsencrypt
+      - traefik.http.services.ai_payroll.loadbalancer.server.port=8001
+
+networks:
+  axis_net:
+    external: false
+
+volumes:
+  axis_features: {}
+  axis_models: {}

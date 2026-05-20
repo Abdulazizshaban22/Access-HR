@@ -1,0 +1,1 @@
+import { Injectable } from '@nestjs/common'; @Injectable() export class QiwaConnector { health(){ return {ok:true, provider:'Qiwa', mode:'stub'}; } }

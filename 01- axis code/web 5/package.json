@@ -1,0 +1,22 @@
+{
+  "name": "@axis/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:a11y": "playwright test tests/a11y.spec.ts",
+    "ci:lhci": "lhci autorun --collect.startServerCommand='pnpm dev' --collect.url=http://localhost:3000 --assert.preset=lighthouse:recommended --upload.target=temporary-public-storage"
+  },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "chart.js": "^4.4.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.8.2",
+    "@playwright/test": "^1.48.0",
+    "@lhci/cli": "^0.13.0"
+  }
+}

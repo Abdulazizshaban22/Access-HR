@@ -1,0 +1,18 @@
+{
+  "company": {
+    "name": "Axis HR",
+    "logo": "https://example.org/logo.png"
+  },
+  "rows": [
+    {
+      "employeeId": "E-1001",
+      "gross": 12000,
+      "net": 11350
+    },
+    {
+      "employeeId": "E-1002",
+      "gross": 9800,
+      "net": 9200
+    }
+  ]
+}

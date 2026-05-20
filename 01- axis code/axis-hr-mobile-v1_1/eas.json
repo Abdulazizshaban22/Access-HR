@@ -1,0 +1,29 @@
+{
+  "cli": {
+    "version": ">= 12.6.0"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "gradleCommand": ":app:bundleRelease"
+      }
+    },
+    "production": {
+      "autoIncrement": "version",
+      "android": {
+        "gradleCommand": ":app:bundleRelease"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "YOUR_APPLE_ID"
+      },
+      "android": {
+        "serviceAccountKeyPath": "./play-service-account.json"
+      }
+    }
+  }
+}

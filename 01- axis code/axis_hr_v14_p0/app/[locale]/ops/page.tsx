@@ -1,0 +1,1 @@
+export default function Ops(){return(<main className='container py-10'><h1 className='text-2xl font-semibold'>Ops Console</h1><p className='text-white/70 mt-2'>ALB/ECS metrics • Qiwa/WPS/GOSI statuses • Alerts.</p></main>);}

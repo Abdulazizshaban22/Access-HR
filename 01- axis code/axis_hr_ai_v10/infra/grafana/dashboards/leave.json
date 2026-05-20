@@ -1,0 +1,1 @@
+{"title": "Axis — Leave KPIs", "panels": [{"type": "graph", "title": "Leaves over time", "targets": [{"expr": "sum(axis_leave_days)"}]}]}

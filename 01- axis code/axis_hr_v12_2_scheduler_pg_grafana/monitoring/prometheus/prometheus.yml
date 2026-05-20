@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: 'ai-payroll'
+    static_configs:
+      - targets: ['ai-payroll:8001']
+        labels:
+          service: 'ai-payroll'
+  - job_name: 'traefik'
+    static_configs:
+      - targets: ['traefik:8080']

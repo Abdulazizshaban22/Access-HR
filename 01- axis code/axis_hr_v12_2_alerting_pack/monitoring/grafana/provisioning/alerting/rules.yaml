@@ -1,0 +1,51 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: axis-smart-rules
+    folder: Axis HR
+    interval: 1m
+    rules:
+      - uid: axis-high-latency
+        title: Axis High Latency p95
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            queryType: timeSeriesQuery
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: histogram_quantile(0.95, sum(rate(axis_ai_request_seconds_bucket[5m])) by (le))
+              intervalMs: 60000
+              maxDataPoints: 43200
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: High p95 latency
+        labels:
+          service: ai-payroll
+        isPaused: false
+      - uid: axis-anomaly-spike
+        title: Axis Anomaly Rate Spike
+        condition: A
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            queryType: timeSeriesQuery
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: rate(axis_payroll_anomalies_total[5m])
+              intervalMs: 60000
+              maxDataPoints: 43200
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: Anomaly rate spike
+        labels:
+          service: ai-payroll
+        isPaused: false

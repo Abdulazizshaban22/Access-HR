@@ -1,0 +1,1 @@
+{"title": "Axis \u2014 Payroll KPIs", "panels": [{"type": "stat", "title": "Total Net", "targets": [{"expr": "sum(axis_payroll_net)"}]}]}

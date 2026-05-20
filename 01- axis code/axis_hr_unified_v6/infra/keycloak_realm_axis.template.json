@@ -1,0 +1,59 @@
+{
+  "realm": "axis",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "admin"
+      },
+      {
+        "name": "hr"
+      },
+      {
+        "name": "manager"
+      },
+      {
+        "name": "employee"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "web",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "CHANGE_ME",
+      "redirectUris": [
+        "https://{WEB_HOST}/*"
+      ],
+      "webOrigins": [
+        "https://{WEB_HOST}"
+      ],
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false
+    },
+    {
+      "clientId": "api",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "CHANGE_ME",
+      "redirectUris": [],
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "minio",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "CHANGE_ME",
+      "redirectUris": [
+        "https://{MINIO_CONSOLE_HOST}/oauth_callback"
+      ],
+      "webOrigins": [
+        "https://{MINIO_CONSOLE_HOST}"
+      ],
+      "standardFlowEnabled": true
+    }
+  ]
+}

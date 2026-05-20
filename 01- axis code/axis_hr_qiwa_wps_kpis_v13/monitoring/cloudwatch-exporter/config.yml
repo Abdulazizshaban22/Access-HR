@@ -1,0 +1,32 @@
+region: ${AWS_REGION}
+metrics:
+  - aws_namespace: AWS/ApplicationELB
+    aws_metric_name: TargetResponseTime
+    aws_dimensions: [LoadBalancer, TargetGroup]
+    range_seconds: 600
+    period_seconds: 60
+    stat: Average
+  - aws_namespace: AWS/ApplicationELB
+    aws_metric_name: HTTPCode_Target_5XX_Count
+    aws_dimensions: [LoadBalancer, TargetGroup]
+    range_seconds: 600
+    period_seconds: 60
+    stat: Sum
+  - aws_namespace: AWS/ApplicationELB
+    aws_metric_name: RequestCount
+    aws_dimensions: [LoadBalancer, TargetGroup]
+    range_seconds: 600
+    period_seconds: 60
+    stat: Sum
+  - aws_namespace: AWS/ECS
+    aws_metric_name: CPUUtilization
+    aws_dimensions: [ClusterName, ServiceName]
+    range_seconds: 600
+    period_seconds: 60
+    stat: Average
+  - aws_namespace: AWS/ECS
+    aws_metric_name: MemoryUtilization
+    aws_dimensions: [ClusterName, ServiceName]
+    range_seconds: 600
+    period_seconds: 60
+    stat: Average

@@ -1,0 +1,23 @@
+groups:
+- name: axis-ai-latency-and-anomalies
+  interval: 30s
+  rules:
+  - alert: AxisHighLatencyP95
+    expr: histogram_quantile(0.95, sum(rate(axis_ai_request_seconds_bucket[5m])) by (le)) > 1.5
+    for: 5m
+    labels:
+      severity: warning
+      service: ai-payroll
+    annotations:
+      summary: "High p95 latency (>1.5s) for ai-payroll"
+      description: "p95 over last 5m is above 1.5s. Check service load, DB latency, or model cpu-bound ops."
+
+  - alert: AxisAnomalyRateSpike
+    expr: rate(axis_payroll_anomalies_total[5m]) > 0.5
+    for: 5m
+    labels:
+      severity: critical
+      service: ai-payroll
+    annotations:
+      summary: "Anomaly rate spike (>0.5 / sec)"
+      description: "Detected a spike in anomaly detections. Validate data quality and threshold config."

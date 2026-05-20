@@ -1,0 +1,1 @@
+export const MAX_GEOFENCE_RADIUS_M = 150; export const API_BASE = 'https://api.local';

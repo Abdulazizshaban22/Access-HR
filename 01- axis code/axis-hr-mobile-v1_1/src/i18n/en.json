@@ -1,0 +1,17 @@
+{
+  "appName": "Axis HR",
+  "login": "Login",
+  "logout": "Logout",
+  "dashboard": "Dashboard",
+  "attendance": "Attendance",
+  "leaves": "Leaves",
+  "requests": "Requests",
+  "planner": "Planner",
+  "minutes": "Minutes",
+  "payslips": "Payslips",
+  "notifications": "Notifications",
+  "profile": "Profile",
+  "consent_pdpl": "I agree to the PDPL privacy policy",
+  "checkin": "Check-in",
+  "checkout": "Check-out"
+}

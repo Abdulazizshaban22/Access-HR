@@ -1,0 +1,23 @@
+{
+  "title": "Axis API Latency & Errors",
+  "panels": [
+    {
+      "type": "graph",
+      "title": "Latency P95",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_duration_seconds_bucket{service=\"axis-api\"}[5m])) by (le))"
+        }
+      ]
+    },
+    {
+      "type": "graph",
+      "title": "5xx Rate",
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_count{service=\"axis-api\",status=~\"5..\"}[5m]))"
+        }
+      ]
+    }
+  ]
+}
