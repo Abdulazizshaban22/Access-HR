@@ -1,0 +1,2 @@
+Build PostgreSQL 16.15 + pgvector 0.8.6 for MUHAKKIM local runtime
+2026-08-23T13:45:00+03:00
