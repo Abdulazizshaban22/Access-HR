@@ -1,0 +1,122 @@
+name: Temporary MUHAKKIM PostgreSQL 16 Builder
+
+on:
+  pull_request:
+    paths:
+      - '.github/muhakkim-pg16-trigger.txt'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PG_VERSION_TAG: REL_16_15
+      PGVECTOR_VERSION_TAG: v0.8.6
+      INSTALL_PREFIX: /opt/muhakkim/postgresql/16
+    steps:
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex ca-certificates git libssl-dev pkg-config
+
+      - name: Build PostgreSQL 16.15
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "${PG_VERSION_TAG}" https://github.com/postgres/postgres.git postgresql
+          git -C postgresql rev-parse HEAD > postgresql.commit
+          cd postgresql
+          ./configure \
+            --prefix="${INSTALL_PREFIX}" \
+            --with-openssl \
+            --without-readline \
+            --without-zlib \
+            --without-icu
+          make -j"$(nproc)" world-bin
+          sudo make install-world-bin
+          sudo chown -R "${USER}:${USER}" /opt/muhakkim
+
+      - name: Build pgvector 0.8.6
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "${PGVECTOR_VERSION_TAG}" https://github.com/pgvector/pgvector.git pgvector
+          git -C pgvector rev-parse HEAD > pgvector.commit
+          make -C pgvector -j"$(nproc)" PG_CONFIG="${INSTALL_PREFIX}/bin/pg_config"
+          sudo make -C pgvector install PG_CONFIG="${INSTALL_PREFIX}/bin/pg_config"
+          sudo chown -R "${USER}:${USER}" /opt/muhakkim
+
+      - name: Runtime smoke test
+        run: |
+          set -euo pipefail
+          export PATH="${INSTALL_PREFIX}/bin:${PATH}"
+          DATA_DIR="${RUNNER_TEMP}/pgdata"
+          SOCKET_DIR="${RUNNER_TEMP}/pgsocket"
+          mkdir -p "${SOCKET_DIR}"
+          initdb -D "${DATA_DIR}" --encoding=UTF8 --locale=C --auth-local=trust --auth-host=trust
+          pg_ctl -D "${DATA_DIR}" -l "${RUNNER_TEMP}/postgres.log" \
+            -o "-F -p 55432 -k ${SOCKET_DIR} -c listen_addresses=127.0.0.1" start
+          trap 'pg_ctl -D "${DATA_DIR}" stop -m fast || true' EXIT
+          createdb -h "${SOCKET_DIR}" -p 55432 muhakkim_runtime
+          psql -X -v ON_ERROR_STOP=1 -h "${SOCKET_DIR}" -p 55432 -d muhakkim_runtime <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pgcrypto;
+          CREATE EXTENSION IF NOT EXISTS btree_gist;
+          CREATE EXTENSION IF NOT EXISTS vector;
+          SELECT version();
+          SELECT extname, extversion FROM pg_extension
+          WHERE extname IN ('pgcrypto', 'btree_gist', 'vector') ORDER BY extname;
+          SELECT '[1,2,3]'::vector <-> '[1,2,4]'::vector AS vector_distance;
+          SQL
+          postgres --version | tee postgres-version.txt
+          psql --version | tee psql-version.txt
+          "${INSTALL_PREFIX}/bin/pg_config" --configure > pg-configure.txt
+          "${INSTALL_PREFIX}/bin/pg_config" --version > pg-config-version.txt
+          psql -AtX -h "${SOCKET_DIR}" -p 55432 -d muhakkim_runtime \
+            -c "SELECT extname || '=' || extversion FROM pg_extension WHERE extname IN ('pgcrypto','btree_gist','vector') ORDER BY extname" \
+            > extension-versions.txt
+
+      - name: Package runtime and proof
+        run: |
+          set -euo pipefail
+          STAGE="${RUNNER_TEMP}/muhakkim-postgresql16-runtime"
+          mkdir -p "${STAGE}/opt/muhakkim/postgresql"
+          cp -a "${INSTALL_PREFIX}" "${STAGE}/opt/muhakkim/postgresql/16"
+          PG_COMMIT="$(cat postgresql.commit)"
+          VECTOR_COMMIT="$(cat pgvector.commit)"
+          cat > "${STAGE}/BUILD_REPORT.json" <<EOF
+          {
+            "artifact": "muhakkim-postgresql16-pgvector-linux-x86_64",
+            "postgresql_version": "16.15",
+            "postgresql_tag": "${PG_VERSION_TAG}",
+            "postgresql_commit": "${PG_COMMIT}",
+            "pgvector_version": "0.8.6",
+            "pgvector_tag": "${PGVECTOR_VERSION_TAG}",
+            "pgvector_commit": "${VECTOR_COMMIT}",
+            "install_prefix": "${INSTALL_PREFIX}",
+            "runner": "ubuntu-24.04",
+            "architecture": "x86_64",
+            "smoke_test": "PASS"
+          }
+          EOF
+          cp postgres-version.txt psql-version.txt pg-configure.txt pg-config-version.txt \
+            extension-versions.txt "${STAGE}/"
+          tar -C "${STAGE}" -czf "${GITHUB_WORKSPACE}/muhakkim-postgresql16-pgvector-linux-x86_64.tar.gz" .
+          sha256sum "${GITHUB_WORKSPACE}/muhakkim-postgresql16-pgvector-linux-x86_64.tar.gz" \
+            > "${GITHUB_WORKSPACE}/SHA256SUMS.txt"
+          cp "${STAGE}/BUILD_REPORT.json" "${GITHUB_WORKSPACE}/"
+          cp "${STAGE}/extension-versions.txt" "${GITHUB_WORKSPACE}/"
+
+      - name: Upload portable runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: muhakkim-postgresql16-pgvector-linux-x86_64
+          path: |
+            muhakkim-postgresql16-pgvector-linux-x86_64.tar.gz
+            SHA256SUMS.txt
+            BUILD_REPORT.json
+            extension-versions.txt
+          if-no-files-found: error
+          retention-days: 3
